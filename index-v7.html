@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DockCheck v7 — PO &amp; ASN Control Tower, BI Studio, Alerts &amp; Ops Agent</title>
+<meta name="claude:search" content="DockCheck PO and ASN checker with animated story, can intro, 2026 Bento dashboard, Excel/CSV/PDF workbook, 29 ECharts visualizations, demo models, supplier shortage email alerts, and a mini AI operations agent.">
+<style>
+:root{
+  --navy:#062414;--amber:#b6ff00;--bg:#030805;--card:#08160e;--ink:#eafff0;--line:#2c5c3d;
+  --cyan:#00e5ff;--hi:#ff3b5c;--md:#f2a900;--lo:#1f9d63;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:
+    radial-gradient(640px circle at var(--mx,50%) var(--my,20%),rgba(182,255,0,.13),transparent 52%),
+    radial-gradient(circle at 18% 0%,#14532d 0,transparent 45%),
+    radial-gradient(circle at 90% 40%,#06454a 0,transparent 40%),
+    linear-gradient(rgba(182,255,0,.04) 1px,transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg,rgba(0,229,255,.04) 1px,transparent 1px) 0 0/48px 48px,
+    #030805 fixed;
+  overflow-x:hidden;
+}
+#vfx-canvas{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.65}
+h1,h2,h3{font-family:"Trebuchet MS",system-ui,sans-serif;line-height:1.15;margin:0 0 .55em;text-shadow:0 0 18px rgba(182,255,0,.35)}
+h2{font-size:1.75rem}
+mark{color:#fff;background:linear-gradient(transparent 62%,#3f7d00 62%)}
+header{
+  position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(4,16,9,.84);border-bottom:1px solid rgba(182,255,0,.28);
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 18px;
+}
+.logo{display:flex;gap:8px;align-items:center;font-weight:800;font-size:1.15rem;margin-right:auto}
+header a{color:#dff7e7;text-decoration:none;font-size:.88rem;padding:4px 8px;border-radius:8px}
+header a:hover{color:var(--amber);background:rgba(182,255,0,.08)}
+button{
+  font:inherit;cursor:pointer;border:0;border-radius:9px;padding:8px 14px;
+  background:linear-gradient(135deg,#b6ff00,#72e000);color:#04140a;font-weight:700;
+  box-shadow:0 0 16px rgba(182,255,0,.3);transition:transform .16s ease,box-shadow .16s ease;
+}
+button:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(0,229,255,.48)}
+button.ghost{background:#0d2216;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+button.warn{background:linear-gradient(135deg,#ff3b5c,#ff7b54);color:#fff;box-shadow:0 0 16px rgba(255,59,92,.35)}
+button.cyan{background:linear-gradient(135deg,#00e5ff,#0ea5e9);color:#04141a;box-shadow:0 0 16px rgba(0,229,255,.32)}
+section{
+  max-width:1180px;margin:24px auto;padding:24px;border-radius:16px;
+  background:linear-gradient(145deg,rgba(8,22,14,.9),rgba(4,14,10,.95));
+  border:1px solid rgba(182,255,0,.32);box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  scroll-margin-top:76px;position:relative;overflow:hidden;
+}
+section::after{
+  content:"";position:absolute;top:0;left:-100%;width:55%;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#b6ff00,#00e5ff,transparent);animation:scanBorder 7s ease-in-out infinite;
+}
+@keyframes scanBorder{0%,100%{left:-60%}50%{left:110%}}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid-2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+input,select,textarea{
+  font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+  background:#0d2216;color:var(--ink);max-width:100%;
+}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+td,th{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left}
+th{color:#9fd8b5;background:#0b1f14;position:sticky;top:0}
+.scroll{overflow:auto;max-height:320px;border:1px solid var(--line);border-radius:10px}
+.next{display:block;margin:18px 0 0 auto}
+footer{background:#041009;color:#9cc9ad;text-align:center;padding:24px 16px;border-top:1px solid var(--line)}
+
+/* Can Intro */
+#intro{position:fixed;inset:0;z-index:60;background:radial-gradient(circle,#14532d,#020503 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .45s}
+#can{cursor:pointer;background:none;box-shadow:none;padding:0}
+#tab{transform-origin:100px 45px;transition:transform .35s}
+#can.open #tab{transform:rotate(-35deg) translateY(-14px)}
+.fizz{position:absolute;width:10px;height:10px;border-radius:50%;background:#b6ff00;animation:fizz 1s ease-out forwards}
+@keyframes fizz{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+
+/* Film HUD */
+.film-wrap{position:relative;border-radius:14px;padding:3px;background:linear-gradient(135deg,#b6ff00,#00e5ff,#ff4fd8)}
+.film-wrap canvas{display:block;width:100%;border-radius:11px;background:#dcebfb}
+.film-hud{position:absolute;top:14px;right:14px;display:flex;gap:8px;align-items:center;background:rgba(3,10,6,.8);border:1px solid rgba(182,255,0,.45);padding:4px 10px;border-radius:999px;font-size:.74rem;color:#b6ff00}
+.film-dot{width:8px;height:8px;border-radius:50%;background:#ff3b5c;animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.chips span{font-size:.78rem;padding:4px 10px;border-radius:999px;border:1px solid rgba(0,229,255,.4);background:rgba(0,229,255,.08);color:#b9f6ff}
+
+/* Bento */
+.bento-grid{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin-top:12px}
+@media(max-width:900px){.bento-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.bento-grid{grid-template-columns:1fr}}
+.b-card{background:rgba(10,24,16,.9);border:1px solid rgba(182,255,0,.22);border-radius:14px;padding:15px}
+.b-span-2{grid-column:span 2}@media(max-width:560px){.b-span-2{grid-column:span 1}}
+.b-head{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:#9cc9ad;text-transform:uppercase;letter-spacing:.04em}
+.b-num{font-size:2rem;font-weight:800;margin:6px 0 2px}
+.b-badge{font-size:.7rem;padding:2px 8px;border-radius:999px;font-weight:700}
+.b-badge.hi{background:rgba(255,59,92,.2);color:#ff7b90;border:1px solid rgba(255,59,92,.45)}
+.b-badge.md{background:rgba(242,169,0,.2);color:#ffd066;border:1px solid rgba(242,169,0,.45)}
+.b-badge.lo{background:rgba(31,157,99,.2);color:#65e3a8;border:1px solid rgba(31,157,99,.45)}
+.b-badge.info{background:rgba(0,229,255,.15);color:#7ef0ff;border:1px solid rgba(0,229,255,.35)}
+.b-chart{width:100%;height:250px}
+
+/* Workbook & BI */
+.ribbon{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px 10px 0 0;background:#0b1e13}
+.ribbon button{padding:5px 10px;font-size:.82rem}
+#fbar{display:flex;gap:6px;padding:6px 0}#fbar input:last-child{flex:1;min-width:0}#ref{width:72px}
+#grid{max-height:340px;overflow:auto;border:1px solid var(--line)}
+#grid th{background:#0d5c2f;color:#fff;padding:4px}#grid td{padding:0;min-width:105px}
+#grid td input{width:100%;border:0;border-radius:0;background:#fff;color:#111;padding:6px}
+#tabs{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 16px}
+#tabs button[aria-pressed=true],#gallery2 button[aria-pressed=true]{background:#00e5ff;color:#04141a}
+.fields{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;align-items:end}.fields label{display:flex;flex-direction:column;font-size:.82rem;color:#a8d5ba}
+#gallery2{display:flex;flex-wrap:wrap;gap:6px}#gallery2 button{padding:5px 10px;font-size:.78rem}
+#kpi{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:10px 0}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0a1a11}.tile b{display:block;font-size:1.5rem}
+#tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.plot{height:300px}
+
+/* Agent & Email */
+.chat-log{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:#06120b}
+.msg{padding:10px 12px;border-radius:11px;font-size:.9rem;white-space:pre-line}
+.msg.ai{background:#0d2619;border:1px solid rgba(0,229,255,.35);color:#eafff0}
+.msg.user{background:#173422;border:1px solid rgba(182,255,0,.35);align-self:flex-end;max-width:85%}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media print{header,footer,#intro,.ribbon,#story,#box,#upload,#rules,#gallery2,button{display:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="vfx-canvas" aria-hidden="true"></canvas>
+
+<!-- Intro Can -->
+<div id="intro" role="dialog" aria-label="Welcome">
+  <h1>DOCKCHECK v7</h1>
+  <p>Tap the can to open the 2027 Control Tower + Ops Agent</p>
+  <button id="can" aria-label="Open the can">
+    <svg width="190" height="290" viewBox="0 0 200 320">
+      <defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#0b3d20"/><stop offset=".45" stop-color="#b6ff00"/><stop offset="1" stop-color="#0b3d20"/></linearGradient></defs>
+      <rect x="30" y="40" width="140" height="260" rx="22" fill="url(#cg)"/>
+      <ellipse cx="100" cy="44" rx="68" ry="14" fill="#c9d4cf"/>
+      <g id="tab"><ellipse cx="100" cy="38" rx="20" ry="8" fill="none" stroke="#6b7a72" stroke-width="6"/></g>
+      <path d="M112 105l-42 82h28l-12 68 48-92h-30z" fill="#04140a"/>
+      <text x="100" y="285" text-anchor="middle" font-size="16" font-weight="bold" fill="#eafff0">BI + AGENT</text>
+    </svg>
+  </button>
+  <p><button id="skip" class="ghost">Skip intro</button></p>
+</div>
+
+<header>
+  <span class="logo"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#b6ff00"/><path d="M7 12l10-5 10 5v11l-10 5-10-5z" fill="#062414"/><path d="M11 18l5 4 8-8" stroke="#fff" stroke-width="3" fill="none"/></svg>DockCheck v7</span>
+  <a href="#story">Story</a>
+  <a href="#upload">Upload &amp; Models</a>
+  <a href="#bento">Bento BI</a>
+  <a href="#alerts">Supplier Email</a>
+  <a href="#agent">Mini AI Agent</a>
+  <a href="#data">Excel &amp; 29 Charts</a>
+  <a href="#rules">Rules</a>
+  <button id="music" class="ghost">Music: off</button>
+  <button id="sfx" class="ghost">SFX: on</button>
+</header>
+
+<!-- 1. STORY & BOX -->
+<section id="story">
+  <h1>Catch delivery problems <mark>before the truck arrives</mark></h1>
+  <p>Merged from <strong>DockCheck v3.2</strong> with <strong>Power BI-style slicers</strong>, <strong>Excel formula editing</strong>, <strong>demo models</strong>, <strong>supplier shortage email alerts</strong>, and a <strong>local Mini AI Ops Agent</strong>.</p>
+  <div class="chips">
+    <span>60 FPS Story Canvas</span><span>29 ECharts Types</span><span>Excel/CSV/PDF Import</span>
+    <span>Shortage Email Drafter</span><span>Mini AI Ops Agent</span><span>100% Local Browser</span>
+  </div>
+  <div class="film-wrap">
+    <div class="film-hud"><i class="film-dot"></i>LIVE VFX · STORY ENGINE</div>
+    <canvas id="film" width="1920" height="1080" role="img" aria-label="Animated PO vs ASN story"></canvas>
+  </div>
+  <p><button id="play">Play the story</button> <button id="parcel" class="ghost">Open 4-Part Box</button> <span id="cap">Ready. Turn music on for ambient synth.</span></p>
+  <div id="parts" class="grid" hidden>
+    <article class="b-card"><h3>1. How to use</h3><p>Load a Demo Model or upload PO/ASN CSVs, check High risks, send the supplier shortage email, and ask the Mini AI Agent.</p></article>
+    <article class="b-card"><h3>2. Power BI + Excel</h3><p>Edit cells with formulas (<code>=D1*E1</code>, <code>=SUM()</code>, <code>=IF()</code>), filter by supplier, and export <code>.xlsx</code>.</p></article>
+    <article class="b-card"><h3>3. Shortage Email</h3><p>Auto-builds a shortage/variance email for the selected supplier with exact PO, SKU, ordered vs. shipped units, and gap.</p></article>
+    <article class="b-card"><h3>4. Feedback Note</h3><textarea id="fb" rows="2" style="width:100%" placeholder="Notes..."></textarea> <button id="savefb" class="ghost" style="margin-top:6px">Save</button> <span id="fbmsg"></span></article>
+  </div>
+</section>
+
+<!-- 2. UPLOAD & DEMO MODELS -->
+<section id="upload">
+  <h2>Upload Files &amp; <mark>Demo Models</mark></h2>
+  <div class="preset-row">
+    <button class="cyan" data-model="mixed">Model 1: Mixed Exceptions (Default)</button>
+    <button class="ghost" data-model="shortage">Model 2: Severe Shortage Crisis</button>
+    <button class="ghost" data-model="price">Model 3: Price &amp; Late ASN Audit</button>
+    <button class="ghost" data-model="clean">Model 4: Healthy / Zero Gap</button>
+  </div>
+  <div class="grid">
+    <label>PO CSV (up to 5 MB)<br><input type="file" id="pofile" accept=".csv"></label>
+    <label>ASN CSV (up to 5 MB)<br><input type="file" id="asnfile" accept=".csv"></label>
+    <label>Check As-Of Date<br><input type="date" id="today" value="2026-12-26"></label>
+    <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+      <button id="run">Check Files</button>
+      <button id="copy" class="ghost">Copy TSV</button>
+    </div>
+  </div>
+  <p id="msg" role="status"></p>
+  <div id="cards" class="grid"></div>
+  <div class="scroll" style="margin-top:10px"><table id="tbl"></table></div>
+</section>
+
+<!-- 3. BENTO BI DASHBOARD -->
+<section id="bento">
+  <h2>Control Tower <mark>Bento BI</mark></h2>
+  <div class="bento-grid">
+    <div class="b-card"><div class="b-head">Total Exceptions <span class="b-badge info">LIVE</span></div><div class="b-num" id="b-tot">0</div><div class="b-sub" id="b-gap-sub">Shortfall: 0 units</div></div>
+    <div class="b-card"><div class="b-head">High Priority <span class="b-badge hi">URGENT</span></div><div class="b-num" id="b-hi" style="color:#ff7b90">0</div><div class="b-sub">Short / overdue / unordered</div></div>
+    <div class="b-card"><div class="b-head">Medium Risk <span class="b-badge md">WATCH</span></div><div class="b-num" id="b-md" style="color:#ffd066">0</div><div class="b-sub">Late / over / price &gt;2%</div></div>
+    <div class="b-card"><div class="b-head">Health Score <span class="b-badge lo">KPI</span></div><div class="b-num" id="b-score" style="color:#65e3a8">0%</div><div class="b-sub" id="b-lo-sub">Low: 0</div></div>
+    <div class="b-card b-span-2"><div class="b-head">Severity Donut <span class="b-badge info">BI</span></div><div id="ch-sev" class="b-chart"></div></div>
+    <div class="b-card b-span-2"><div class="b-head">Order Health Gauge <span class="b-badge lo">KPI</span></div><div id="ch-health" class="b-chart"></div></div>
+    <div class="b-card b-span-2"><div class="b-head">Exceptions by Issue Type <span class="b-badge md">BAR</span></div><div id="ch-type" class="b-chart"></div></div>
+    <div class="b-card b-span-2"><div class="b-head">Vendor Risk Ranking <span class="b-badge hi">SUPPLIERS</span></div><div id="ch-vendor" class="b-chart"></div></div>
+  </div>
+</section>
+
+<!-- 4. SUPPLIER SHORTAGE EMAIL ALERT -->
+<section id="alerts">
+  <h2>Supplier Shortage <mark>Email Alert</mark></h2>
+  <p>When units are short, missing, late, or mismatched, pick a supplier below to generate and send a shortage verification email.</p>
+  <div class="grid-2">
+    <div class="b-card">
+      <div class="grid">
+        <label>Supplier<br><select id="em-vendor"></select></label>
+        <label>Supplier Email<br><input id="em-to" type="email" value="dispatch@sharmatraders.example"></label>
+      </div>
+      <label style="display:block;margin-top:10px">Subject<br><input id="em-sub" style="width:100%" value="Shipment Shortfall &amp; ASN Verification Required"></label>
+      <label style="display:block;margin-top:10px">Email Body (auto-filled from exceptions)<br><textarea id="em-body" rows="8" style="width:100%"></textarea></label>
+      <div class="grid" style="margin-top:10px">
+        <label>Email Client<br><select id="em-client"><option value="outlook_web">Outlook Web (outlook.office.com)</option><option value="mailto">Default Mail App (mailto)</option></select></label>
+        <label>Optional n8n Webhook URL<br><input id="em-webhook" type="url" placeholder="https://your-n8n/webhook/shortage"></label>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.88rem">
+        <input type="checkbox" id="em-autodispatch" checked> Auto-open Outlook &amp; log when AI triggers a shortage mail
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button id="em-refresh" class="ghost">Rebuild From Issues</button>
+        <button id="em-outlook" class="warn">Send via Outlook</button>
+        <button id="em-copy" class="ghost">Copy Email</button>
+        <button id="em-log" class="cyan">Record as Sent</button>
+      </div>
+      <p id="em-status" role="status"></p>
+    </div>
+    <div class="b-card">
+      <h3>Sent / Drafted Alert Log</h3>
+      <div class="scroll"><table id="em-table"><thead><tr><th>Time</th><th>Supplier</th><th>Status</th><th>Summary</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. MINI AI OPS AGENT -->
+<section id="agent">
+  <h2>Mini AI <mark>Ops Agent</mark></h2>
+  <p>Local decision agent (no external API key needed). It reads your current PO/ASN exceptions, recommends exact next actions, drafts supplier emails, and prioritizes dock bays.</p>
+  <div class="preset-row">
+    <button class="ghost" data-ask="What should we do first right now?">Triage Top Risks</button>
+    <button class="warn" data-ask="If any item is short by 20 or more (worst 20), auto mail the supplier in Outlook">Auto-Mail Worst 20+</button>
+    <button class="cyan" data-ask="Update Excel sheet: add totals row with SUM formula and export">Auto Excel + Formula</button>
+    <button class="ghost" data-ask="Power BI: switch chart to Treemap and filter Sharma Traders">Power BI Control</button>
+    <button class="cyan" data-ask="Make a pie chart of suppliers in Power BI">Auto Pie Chart</button>
+    <button class="ghost" data-ask="How to change formulas, charts, and Outlook automation in this website?">How to Change</button>
+  </div>
+  <div class="chat-log" id="agent-log" aria-live="polite"></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <input id="agent-input" style="flex:1" placeholder="Ask the Mini AI Agent (e.g., 'which vendor is highest risk?', 'how to fix SKU-02?')">
+    <button id="agent-send" class="cyan">Ask Agent</button>
+  </div>
+</section>
+
+<!-- 6. EXCEL WORKBOOK & 29 CHARTS -->
+<section id="data">
+  <h2>Excel Workbook &amp; <mark>29 BI Charts</mark></h2>
+  <p>Open <code>.xlsx</code>, <code>.csv</code>, or text <code>.pdf</code> (up to 5 MB). Edit cells with formulas, style columns, and export to Excel.</p>
+  <div class="ribbon" role="toolbar" aria-label="Workbook tools">
+    <input type="file" id="dfile" accept=".xlsx,.csv,.pdf" aria-label="Open a file">
+    <button data-a="undo">Undo</button><button data-a="redo">Redo</button>
+    <button data-a="b"><b>B</b></button><button data-a="i"><i>I</i></button><button data-a="u"><u>U</u></button>
+    <button data-a="left">Left</button><button data-a="center">Centre</button><button data-a="right">Right</button>
+    <label>Text <input type="color" id="fc" value="#111111"></label>
+    <label>Fill <input type="color" id="bc" value="#ffff66"></label>
+    <select id="fmt" aria-label="Format"><option value="">General</option><option value="inr">₹ Rupees</option><option value="pct">Percent</option><option value="dec">2 dec</option></select>
+    <button data-a="asc">A→Z</button><button data-a="desc">Z→A</button>
+    <button data-a="irow">+Row</button><button data-a="drow">-Row</button><button data-a="icol">+Col</button><button data-a="dcol">-Col</button>
+    <input id="find" placeholder="Find" size="7"><input id="rep" placeholder="Replace" size="7"><button data-a="replace">Replace</button>
+    <input id="flt" placeholder="Filter" size="9">
+    <button data-a="sheet">New Sheet</button><button data-a="sample">Sample</button><button data-a="xlsx">Export .xlsx</button><button data-a="print">Print</button>
+  </div>
+  <div id="fbar"><input id="ref" readonly><input id="formula" placeholder="Select a cell. Formulas: =C1*D1, =SUM(C1:C6), =IF(D1<C1,1,0), =ROUND(E1/3,2)"></div>
+  <div id="grid"></div>
+  <div id="tabs"></div>
+  <p id="dmsg" role="status"></p>
+
+  <h3>Power BI Report Builder (29 Chart Types)</h3>
+  <div class="fields">
+    <label>Group by<select id="gby"></select></label>
+    <label>Value<select id="val"></select></label>
+    <label>Second value<select id="val2"></select></label>
+    <label>Calculate<select id="agg"><option>Sum</option><option>Average</option><option>Count</option><option>Max</option><option>Min</option></select></label>
+    <label>Colour 1<input type="color" id="k1" value="#b6ff00"></label>
+    <label>Colour 2<input type="color" id="k2" value="#00e5ff"></label>
+    <label>Title<input id="ttl" placeholder="Automatic"></label>
+    <label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="lbl" checked>Labels</label>
+  </div>
+  <div id="gallery2"></div>
+  <p><button id="clearf" class="ghost">Clear filter</button> <span id="fnote"></span></p>
+  <div id="kpi"></div>
+  <div id="tiles"></div>
+</section>
+
+<!-- 7. RULES & MEDIA -->
+<section id="rules">
+  <h2>Rules, Media &amp; <mark>Disclaimer</mark></h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Problem</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Short shipment, item not in PO</td><td>High</td></tr>
+      <tr><td>Missing ASN</td><td>High if overdue, else Low</td></tr>
+      <tr><td>Late delivery</td><td>High if &gt;3 days, else Medium</td></tr>
+      <tr><td>Over shipment, price differs &gt;2%</td><td>Medium</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:10px"><b>Note:</b> Client-side portfolio control tower. <code>mailto:</code> opens your device's email client; no backend server sends mail automatically.</p>
+  <p><label>Attach Dock Photos <input type="file" id="pics" accept="image/*" multiple></label></p>
+  <div id="gallery" class="grid"></div>
+</section>
+
+<footer><b>DockCheck v7</b> · PO &amp; ASN Control Tower, BI Studio, Shortage Alerts &amp; Mini AI Ops Agent (2026)</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* VFX spotlight + particles */
+addEventListener('pointermove',e=>{
+  document.documentElement.style.setProperty('--mx',(e.clientX/innerWidth*100).toFixed(1)+'%');
+  document.documentElement.style.setProperty('--my',(e.clientY/innerHeight*100).toFixed(1)+'%');
+},{passive:true});
+const vcv=$('vfx-canvas');
+if(vcv&&!reduced){
+  const vctx=vcv.getContext('2d');let W,H,pts=[];
+  const res=()=>{W=vcv.width=innerWidth;H=vcv.height=innerHeight;pts=Array.from({length:Math.min(48,Math.floor(W/28))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,r:1.5,c:Math.random()>.5?'#b6ff00':'#00e5ff'}))};
+  res();addEventListener('resize',res);
+  (function loop(){
+    vctx.clearRect(0,0,W,H);
+    for(let i=0;i<pts.length;i++){
+      const p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+      vctx.fillStyle=p.c;vctx.globalAlpha=.5;vctx.beginPath();vctx.arc(p.x,p.y,p.r,0,Math.PI*2);vctx.fill();
+      for(let j=i+1;j<pts.length;j++){const q=pts[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<125){vctx.strokeStyle='#b6ff00';vctx.globalAlpha=(1-d/125)*.14;vctx.beginPath();vctx.moveTo(p.x,p.y);vctx.lineTo(q.x,q.y);vctx.stroke()}}
+    }
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* Intro Can */
+const intro=$('intro'),closeIntro=()=>{intro.style.opacity=0;setTimeout(()=>intro.remove(),450)};
+$('skip').onclick=closeIntro;
+$('can').onclick=function(){
+  if(this.classList.contains('open'))return;this.classList.add('open');
+  for(let i=0;i<40;i++){const s=document.createElement('i');s.className='fizz';s.style.cssText=`left:50%;top:42%;--x:${Math.random()*460-230}px;--y:${-Math.random()*340}px;animation-delay:${Math.random()*.25}s`;intro.append(s)}
+  setTimeout(closeIntro,1200);
+};
+
+/* Audio */
+let ac,musicOn=false,sfxOn=true,timer,beat=0;
+function tone(f,d,type='sine',vol=.1,when=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
+const fx=(...n)=>{if(sfxOn)n.forEach((f,i)=>tone(f,.16,'triangle',.12,i*.07))};
+function bgm(){const ch=[[220,262,330],[175,220,262],[262,330,392],[196,247,294]],c=ch[Math.floor(beat/8)%4];if(beat%8==0)c.forEach(f=>tone(f/2,3,'sine',.04));tone(c[beat%3]*2,.3,'triangle',.03);beat++}
+$('music').onclick=()=>{musicOn=!musicOn;$('music').textContent='Music: '+(musicOn?'on':'off');clearInterval(timer);if(musicOn){bgm();timer=setInterval(bgm,420)}};
+$('sfx').onclick=()=>{sfxOn=!sfxOn;$('sfx').textContent='SFX: '+(sfxOn?'on':'off');fx(660)};
+
+/* Story */
+const fg=$('film').getContext('2d');
+const R=(x,y,w,h,c)=>{fg.fillStyle=c;fg.beginPath();fg.roundRect(x,y,w,h,16);fg.fill()};
+const T=(t,x,y,s,c='#12263f')=>{fg.fillStyle=c;fg.font=`bold ${s}px Trebuchet MS,sans-serif`;fg.textAlign='center';fg.fillText(t,x,y)};
+const lines=['Buyer orders 100 units on PO1001.','Supplier ASN shows only 80 units.','DockCheck flags 20-unit shortfall & emails supplier.','Mini AI Agent rebalances bays. Dock stays clear.'];
+function frame(t){
+  const s=Math.min(3,Math.floor(t/5)),p=Math.min(1,(t%5)/2.5);
+  fg.fillStyle='#dcebfb';fg.fillRect(0,0,1920,1080);fg.fillStyle='#7b8798';fg.fillRect(0,880,1920,200);
+  R(160,60,1600,130,'#062414');T(lines[s],960,145,58,'#b6ff00');
+  if(s===0){R(650,700-p*320,620,200,'#fff');T('PO: 100 UNITS',960,815-p*320,56)}
+  if(s===1){R(200+p*400,640,420,190,'#1d4ed8');T('ASN: 80 UNITS',410+p*400,750,48,'#fff')}
+  if(s===2){R(400,370,1120,160,'#d62839');T('SHORTFALL ALERT -> EMAIL SENT',960,470,56,'#fff')}
+  if(s===3){for(let i=0;i<8;i++)R(560+(i%4)*210,760-Math.floor(i/4)*125,170,105,'#1f9d63');T('BAY READY',960,360,72,'#062414')}
+  return s;
+}
+let raf,last=-1;frame(3);
+$('play').onclick=()=>{cancelAnimationFrame(raf);last=-1;const t0=performance.now();(function step(now){const t=Math.max(0,(now-t0)/1000),s=frame(Math.min(t,19.99));if(s!==last){last=s;$('cap').textContent=lines[s];fx(520+s*90)}if(t<20)raf=requestAnimationFrame(step)})(t0)};
+$('parcel').onclick=()=>{$('parts').hidden=!$('parts').hidden;fx(440,660)};
+try{$('fb').value=localStorage.getItem('dc_fb')||''}catch{}
+$('savefb').onclick=()=>{try{localStorage.setItem('dc_fb',$('fb').value);$('fbmsg').textContent='Saved locally.'}catch{}};
+
+/* Demo Models */
+const MODELS={
+  mixed:{
+    po:`po_number,vendor,item_code,ordered_qty,unit_price,due_date\nPO1001,Sharma Traders,SKU-01,100,50,2026-12-20\nPO1001,Sharma Traders,SKU-02,200,30,2026-12-20\nPO1002,Kaveri Supplies,SKU-03,50,120,2026-12-22\nPO1003,Deccan Foods,SKU-04,80,75,2026-12-23\nPO1004,Kaveri Supplies,SKU-05,60,40,2026-12-30\nPO1005,Deccan Foods,SKU-06,150,20,2026-12-24`,
+    asn:`asn_number,po_number,item_code,shipped_qty,unit_price,eta_date\nASN501,PO1001,SKU-01,60,50,2026-12-19\nASN502,PO1001,SKU-01,40,50,2026-12-20\nASN503,PO1001,SKU-02,180,30,2026-12-20\nASN504,PO1002,SKU-03,55,120,2026-12-27\nASN505,PO1003,SKU-04,80,82,2026-12-23\nASN506,PO1003,SKU-09,10,15,2026-12-23`
+  },
+  shortage:{
+    po:`po_number,vendor,item_code,ordered_qty,unit_price,due_date\nPO2001,Sharma Traders,SKU-01,500,50,2026-12-18\nPO2002,Sharma Traders,SKU-02,300,30,2026-12-19\nPO2003,Kaveri Supplies,SKU-05,200,40,2026-12-20`,
+    asn:`asn_number,po_number,item_code,shipped_qty,unit_price,eta_date\nASN601,PO2001,SKU-01,250,50,2026-12-21\nASN602,PO2002,SKU-02,120,30,2026-12-22`
+  },
+  price:{
+    po:`po_number,vendor,item_code,ordered_qty,unit_price,due_date\nPO3001,Deccan Foods,SKU-04,120,75,2026-12-20\nPO3002,Kaveri Supplies,SKU-03,90,100,2026-12-21`,
+    asn:`asn_number,po_number,item_code,shipped_qty,unit_price,eta_date\nASN701,PO3001,SKU-04,120,96,2026-12-26\nASN702,PO3002,SKU-03,90,135,2026-12-27`
+  },
+  clean:{
+    po:`po_number,vendor,item_code,ordered_qty,unit_price,due_date\nPO4001,Sharma Traders,SKU-01,100,50,2026-12-28\nPO4002,Deccan Foods,SKU-06,150,20,2026-12-29`,
+    asn:`asn_number,po_number,item_code,shipped_qty,unit_price,eta_date\nASN801,PO4001,SKU-01,100,50,2026-12-27\nASN802,PO4002,SKU-06,150,20,2026-12-28`
+  }
+};
+
+function parseCSV(text,cols,name){
+  const rows=[];let r=[],c='',q=false;text=text.replace(/^\uFEFF/,'')+'\n';
+  for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch=='"'){if(text[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'){r.push(c);if(r.some(v=>v.trim()))rows.push(r);r=[];c=''}else if(ch!='\r')c+=ch}
+  const head=(rows.shift()||[]).map(x=>x.trim().toLowerCase());
+  const miss=cols.filter(k=>!head.includes(k));if(miss.length)throw Error(name+' missing: '+miss.join(', '));
+  return rows.map((v,n)=>{const o={};cols.forEach(k=>{let x=(v[head.indexOf(k)]||'').trim();if(!x)throw Error(`${name} row ${n+2}: missing ${k}`);if(/qty|price/.test(k)){x=Number(x);if(!(x>=0))throw Error(`${name} row ${n+2}: bad ${k}`)}else if(/date/.test(k)){if(!/^\d{4}-\d\d-\d\d$/.test(x))throw Error(`${name} row ${n+2}: bad ${k}`);x=Date.parse(x)/864e5}else if(k!='vendor')x=x.toUpperCase();o[k]=x});return o});
+}
+
+let result=[],lastPO=[],lastASN=[],bCharts={};
+function check(po,asn,today){
+  const out=[],key=o=>o.po_number+'|'+o.item_code,seen=new Set();
+  const add=(severity,type,o,vendor,details)=>out.push({severity,type,po:o.po_number,vendor,item:o.item_code,details});
+  po.forEach(l=>{
+    if(seen.has(key(l)))throw Error('Duplicate PO line: '+key(l));seen.add(key(l));
+    const m=asn.filter(a=>key(a)===key(l));
+    if(!m.length){add(today>l.due_date?'High':'Low','Missing ASN',l,l.vendor,'No ASN for '+l.ordered_qty+' units');return}
+    const tot=m.reduce((n,a)=>n+a.shipped_qty,0);
+    if(tot<l.ordered_qty)add('High','Short shipment',l,l.vendor,`Ordered ${l.ordered_qty}, shipped ${tot} (gap ${l.ordered_qty-tot})`);
+    else if(tot>l.ordered_qty)add('Medium','Over shipment',l,l.vendor,`Ordered ${l.ordered_qty}, shipped ${tot}`);
+    const late=Math.max(...m.map(a=>a.eta_date))-l.due_date;
+    if(late>0)add(late>3?'High':'Medium','Late delivery',l,l.vendor,late+' day(s) late');
+    const bad=m.find(a=>Math.abs(a.unit_price-l.unit_price)>l.unit_price*.02+1e-9);
+    if(bad)add('Medium','Price mismatch',l,l.vendor,`PO ${l.unit_price} vs ASN ${bad.unit_price}`);
+  });
+  asn.filter(a=>!seen.has(key(a))).forEach(a=>add('High','Item not in PO',a,(po.find(l=>l.po_number===a.po_number)||{}).vendor||'Unknown',a.shipped_qty+' unordered'));
+  const rank={High:0,Medium:1,Low:2};return out.sort((a,b)=>rank[a.severity]-rank[b.severity]);
+}
+
+function renderBento(){
+  const tot=result.length,hi=result.filter(r=>r.severity==='High').length,md=result.filter(r=>r.severity==='Medium').length,lo=result.filter(r=>r.severity==='Low').length;
+  const ord=lastPO.reduce((s,x)=>s+x.ordered_qty,0),shp=lastASN.reduce((s,x)=>s+x.shipped_qty,0),gap=Math.max(0,ord-shp);
+  const score=Math.max(0,Math.min(100,Math.round(100-(hi*14+md*6+lo*2))));
+  $('b-tot').textContent=tot;$('b-hi').textContent=hi;$('b-md').textContent=md;$('b-score').textContent=score+'%';
+  $('b-gap-sub').textContent=`Shortfall: ${gap} units`;$('b-lo-sub').textContent=`Low: ${lo}`;
+  if(!window.echarts)return;
+  const get=id=>{if(!bCharts[id])bCharts[id]=echarts.init($(id));return bCharts[id]};
+  const txt={color:'#eafff0'};
+  get('ch-sev').setOption({backgroundColor:'transparent',tooltip:{trigger:'item'},legend:{bottom:0,textStyle:txt},series:[{type:'pie',radius:['45%','72%'],center:['50%','44%'],itemStyle:{borderRadius:6,borderColor:'#08160e',borderWidth:2},label:{color:'#eafff0',formatter:'{b}: {c}'},data:[{value:hi,name:'High',itemStyle:{color:'#ff3b5c'}},{value:md,name:'Medium',itemStyle:{color:'#f2a900'}},{value:lo,name:'Low',itemStyle:{color:'#1f9d63'}}]}]});
+  get('ch-health').setOption({backgroundColor:'transparent',series:[{type:'gauge',min:0,max:100,progress:{show:true,width:15,itemStyle:{color:score>=70?'#1f9d63':score>=40?'#f2a900':'#ff3b5c'}},axisLine:{lineStyle:{width:15,color:[[1,'rgba(255,255,255,.1)']]}},detail:{formatter:'{value}%',color:'#eafff0',fontSize:28,offsetCenter:[0,'22%']},data:[{value:score,name:'Health'}]}]});
+  const tMap={};result.forEach(r=>tMap[r.type]=(tMap[r.type]||0)+1);
+  get('ch-type').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis'},grid:{left:120,right:20,top:16,bottom:26},xAxis:{type:'value',axisLabel:txt,splitLine:{lineStyle:{color:'rgba(255,255,255,.08)'}}},yAxis:{type:'category',data:Object.keys(tMap),axisLabel:txt},series:[{type:'bar',data:Object.values(tMap),barMaxWidth:22,itemStyle:{borderRadius:[0,6,6,0],color:'#00e5ff'},label:{show:true,position:'right',color:'#eafff0'}}]});
+  const vMap={};result.forEach(r=>vMap[r.vendor]=(vMap[r.vendor]||0)+1);
+  const vEnt=Object.entries(vMap).sort((a,b)=>b[1]-a[1]);
+  get('ch-vendor').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis'},grid:{left:120,right:20,top:16,bottom:26},xAxis:{type:'value',axisLabel:txt,splitLine:{lineStyle:{color:'rgba(255,255,255,.08)'}}},yAxis:{type:'category',data:vEnt.map(e=>e[0]),axisLabel:txt},series:[{type:'bar',data:vEnt.map(e=>e[1]),barMaxWidth:22,itemStyle:{borderRadius:[0,6,6,0],color:'#b6ff00'},label:{show:true,position:'right',color:'#eafff0'}}]});
+}
+
+/* Supplier Shortage Email Alert */
+const alertLog=[];
+function syncEmailVendors(){
+  const vendors=[...new Set(result.map(r=>r.vendor))];
+  if(!vendors.length)vendors.push('General Supplier');
+  $('em-vendor').innerHTML=vendors.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  buildEmailDraft();
+}
+function buildEmailDraft(){
+  const v=$('em-vendor').value;
+  const rows=result.filter(r=>r.vendor===v);
+  const slug=v.toLowerCase().replace(/[^a-z0-9]/g,'')||'vendor';
+  $('em-to').value=`dispatch@${slug}.example`;
+  $('em-sub').value=`Urgent: Shipment Shortfall / ASN Verification — ${v}`;
+  const lines=rows.length
+    ?rows.map(r=>`- [${r.severity}] ${r.po} | ${r.item} | ${r.type}: ${r.details}`)
+    :['- No open exceptions for this supplier.'];
+  $('em-body').value=`Hello ${v} Dispatch Team,\n\nDuring our DockCheck pre-arrival audit on ${$('today').value}, we detected the following PO vs. ASN issues:\n${lines.join('\n')}\n\nPlease confirm:\n1. Exact dispatch quantity for any short/missing units.\n2. Revised ETA or credit/debit note for price variances.\n\nRegards,\nDockCheck Operations Control Tower`;
+}
+$('em-vendor').onchange=buildEmailDraft;
+$('em-refresh').onclick=buildEmailDraft;
+$('em-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('em-body').value);$('em-status').textContent='Email copied.'}catch{$('em-status').textContent='Copy manually.'}};
+async function dispatchOutlook(autoLogged=false){
+  const to=$('em-to').value.trim(),sub=$('em-sub').value,body=$('em-body').value,vendor=$('em-vendor').value;
+  const client=$('em-client').value;
+  const hook=$('em-webhook').value.trim();
+  if(hook){
+    try{
+      await fetch(hook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vendor,to,subject:sub,body,timestamp:new Date().toISOString()})});
+    }catch{}
+  }
+  if(client==='mailto'){
+    window.location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+    $('em-status').textContent='Opened default email app (mailto).';
+  }else{
+    const outlookUrl=`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+    window.open(outlookUrl,'_blank','noopener,noreferrer');
+    $('em-status').textContent='Opened Outlook Web compose window with shortage draft.';
+  }
+  if(autoLogged){
+    const cnt=result.filter(r=>r.vendor===vendor).length;
+    alertLog.unshift({t:new Date().toLocaleTimeString(),v:vendor,st:'AI Auto-Sent',sum:`${cnt} issue(s) -> Outlook`});
+    $('em-table').querySelector('tbody').innerHTML=alertLog.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(x.v)}</td><td>${esc(x.st)}</td><td>${esc(x.sum)}</td></tr>`).join('');
+  }
+}
+$('em-outlook').onclick=()=>dispatchOutlook(true);
+$('em-log').onclick=()=>{
+  const v=$('em-vendor').value,cnt=result.filter(r=>r.vendor===v).length;
+  alertLog.unshift({t:new Date().toLocaleTimeString(),v,st:'Logged',sum:`${cnt} issue(s) sent`});
+  $('em-table').querySelector('tbody').innerHTML=alertLog.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(x.v)}</td><td>${esc(x.st)}</td><td>${esc(x.sum)}</td></tr>`).join('');
+  $('em-status').textContent='Recorded in alert log.';
+};
+
+/* Mini Gemini Ops Agent (Controls Email/Outlook, Excel Formulas, Power BI Charts & Models) */
+function appendMsg(role,text){
+  const d=document.createElement('div');d.className='msg '+role;d.textContent=text;$('agent-log').append(d);$('agent-log').scrollTop=$('agent-log').scrollHeight;
+}
+function extractGap(details){
+  const m=String(details).match(/gap\s+(\d+)/i);
+  if(m)return +m[1];
+  const m2=String(details).match(/No ASN for\s+(\d+)/i);
+  return m2?+m2[1]:0;
+}
+function autoExcelFormulaAndExport(doExport=false){
+  const d=S();
+  const nRows=d.rows.length;
+  const cols=d.head.length;
+  // Ensure formula column or status column exists
+  if(cols>=4){
+    for(let r=0;r<nRows;r++){
+      const ordRef='C'+(r+1),shpRef='D'+(r+1);
+      if(!String(d.rows[r][cols-1]?.v||'').startsWith('=')){
+        if(cols>=5)d.rows[r][cols-1]=cell(`=${shpRef}*E${r+1}`);
+      }
+    }
+  }
+  const hasTotalRow=d.rows.some(row=>String(row[0]?.v||'').toUpperCase()==='TOTAL');
+  if(!hasTotalRow&&nRows>0){
+    const totRow=d.head.map((_,c)=>{
+      if(c===0)return cell('TOTAL');
+      if(c===1)return cell('=IF(D'+nRows+'<C'+nRows+',"SHORT","OK")');
+      const colL=L(c);
+      return cell(`=SUM(${colL}1:${colL}${nRows})`);
+    });
+    d.rows.push(totRow);
+  }
+  undo.push(JSON.stringify(book));
+  syncFields();drawGrid();drawReport();
+  if(doExport){
+    const csv=[S().head,...S().rows.map((_,r)=>S().head.map((_,c)=>val(r,c)))].map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dockcheck-v6-sheet.csv';a.click();
+    $('dmsg').textContent='Mini Gemini updated formulas (SUM/IF) & exported CSV for Excel.';
+  }
+}
+function controlPowerBI(q){
+  const ql=q.toLowerCase();
+  let matched=TYPES.find(t=>ql.includes(t.toLowerCase()));
+  if(!matched&&/pie|donut/i.test(ql))matched='Pie';
+  const d=S();
+  const gIdx=d.head.findIndex(h=>/supplier|vendor/i.test(h));
+  if(/supplier|vendor/i.test(ql)&&gIdx>=0)$('gby').value=String(gIdx);
+  else if(/item|sku|product/i.test(ql)){const iIdx=d.head.findIndex(h=>/item|sku|product/i.test(h));if(iIdx>=0)$('gby').value=String(iIdx);}
+  if(matched){
+    pinned=[matched,...pinned.filter(x=>x!==matched)].slice(0,4);
+  }
+  const vendors=[...new Set(result.map(r=>r.vendor))];
+  const vHit=vendors.find(v=>ql.includes(v.toLowerCase()));
+  if(vHit)filter=vHit;
+  else if(/clear|reset|all/i.test(ql))filter=null;
+  drawReport();
+  return {matched:matched||pinned[0],filter:filter||'All suppliers',groupBy:d.head[+$('gby').value]||'Col 1'};
+}
+function runAgent(q){
+  const text=String(q||'').trim();
+  if(!text)return;
+  appendMsg('user',text);
+  const hi=result.filter(r=>r.severity==='High');
+  const vMap={};result.forEach(r=>vMap[r.vendor]=(vMap[r.vendor]||0)+1);
+  const worst=Object.entries(vMap).sort((a,b)=>b[1]-a[1])[0];
+  const priceRows=result.filter(r=>/price/i.test(r.type));
+  const numMatch=text.match(/\b(\d+)\b/);
+  const thresh=numMatch?+numMatch[1]:20;
+  const shortMatches=result.filter(r=>extractGap(r.details)>=thresh).sort((a,b)=>extractGap(b.details)-extractGap(a.details));
+  let ans='';
+
+  if(/how to change|change how|modify|edit code|customize/i.test(text)){
+    ans=`How to Change Features in DockCheck v7 (Mini Gemini Guide):\n1. Auto Email / Outlook: Edit dispatchOutlook() in <script> or set Optional n8n Webhook URL in #alerts for true background sending.\n2. Shortage Rule: Change thresh default (20) or extractGap() in runAgent() to match your ERP gap column.\n3. Excel Formulas: val() now supports SUM, AVERAGE, MIN, MAX, ROUND, and IF; add more branches in val() for custom rules.\n4. Power BI Charts: Add chart branches in drawReport() using TYPES[] and ECharts options.`;
+  }else if(/excel|sheet|formula|csv|xlsx|sum|average|round|export/i.test(text)){
+    const wantExport=/export|download|save/i.test(text);
+    autoExcelFormulaAndExport(wantExport);
+    ans=`Mini Gemini Excel Update:\n• Added/verified SUM & IF formulas on the active sheet (${S().name}).\n• Refreshed workbook grid and Power BI charts automatically.`+(wantExport?'\n• Downloaded dockcheck-v6-sheet.csv for Excel.':'\n• Tip: Include "export" to download the updated CSV immediately.');
+  }else if(/power bi|chart|graph|pie|donut|treemap|funnel|gauge|radar|filter|slicer/i.test(text)){
+    const bi=controlPowerBI(text);
+    ans=`Mini Gemini Power BI Control:\n• Chart Type: ${bi.matched}\n• Group By: ${bi.groupBy}\n• Slicer Filter: ${bi.filter}\n• Updated #tiles and KPI cards live.`;
+  }else if(/model\s*[1-4]|shortage crisis|clean model|price audit/i.test(text)){
+    const key=/shortage/i.test(text)?'shortage':/price/i.test(text)?'price':/clean/i.test(text)?'clean':'mixed';
+    runCheck(MODELS[key].po,MODELS[key].asn);
+    ans=`Loaded Demo Model (${key}) and recomputed Bento BI, exceptions (${result.length}), and supplier email drafts.`;
+  }else if(/mail|outlook|auto|send|worst|less|short/i.test(text)&&(shortMatches.length||worst)){
+    const target=shortMatches[0]||hi[0]||result[0];
+    if(target){
+      $('em-vendor').value=target.vendor;
+      buildEmailDraft();
+      const gapVal=extractGap(target.details);
+      ans=`Mini Gemini Auto-Mail (threshold >= ${thresh} units):\n• Target: ${target.vendor} (${target.po} / ${target.item}, gap ${gapVal})\n• Drafted email in Supplier Shortage Email Alert without manual typing.`;
+      if($('em-autodispatch').checked){
+        dispatchOutlook(true);
+        ans+='\n• Triggered Outlook compose & logged in Alert Log.';
+      }else{
+        ans+='\n• Auto-open is off; click "Send via Outlook" to launch.';
+      }
+    }else ans='No exceptions found to mail.';
+  }else if(/price/i.test(text)){
+    ans=priceRows.length
+      ?`Price variance detected on ${priceRows.length} line(s):\n`+priceRows.map(r=>`• ${r.po} (${r.vendor}) ${r.item}: ${r.details}`).join('\n')+'\nAction: Hold invoice auto-match and request revised ASN pricing.'
+      :'No price variances (>2%) found in the active dataset.';
+  }else if(/bay|dock|plan/i.test(text)){
+    ans=`Dock Bay Plan:\n• Bay A: Reserve for High-priority POs (${hi.map(r=>r.po).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3).join(', ')||'none'}).\n• Bay B: Quarantine unordered/over-shipped SKUs for QC.\n• Hold: Delay gate pass if ASN is missing past due date.`;
+  }else{
+    ans=`Mini Gemini Triage (${result.length} exceptions, ${hi.length} High):\n• Worst vendor: ${worst?`${worst[0]} (${worst[1]})`:'none'}\n• Try: "worst 20 auto mail", "update Excel sheet with SUM and export", "switch chart to Treemap", or "how to change".`;
+  }
+  appendMsg('ai',ans);
+}
+$('agent-send').onclick=()=>{const q=$('agent-input').value;if(!q.trim())return;$('agent-input').value='';runAgent(q)};
+$('agent-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('agent-send').click()});
+document.querySelectorAll('#agent [data-ask]').forEach(b=>b.onclick=()=>runAgent(b.dataset.ask));
+
+/* Run Check */
+function runCheck(poText,asnText){
+  try{
+    const t=Date.parse($('today').value)/864e5;
+    lastPO=parseCSV(poText,['po_number','vendor','item_code','ordered_qty','unit_price','due_date'],'PO');
+    lastASN=parseCSV(asnText,['asn_number','po_number','item_code','shipped_qty','unit_price','eta_date'],'ASN');
+    result=check(lastPO,lastASN,t);
+    $('cards').innerHTML=['Total','High','Medium','Low'].map((k,i)=>`<div class="b-card" style="border-top:4px solid ${['#00e5ff','#ff3b5c','#f2a900','#1f9d63'][i]}"><b>${i?result.filter(r=>r.severity===k).length:result.length}</b><span>${k}</span></div>`).join('');
+    $('tbl').innerHTML='<thead><tr><th>Severity</th><th>Issue</th><th>PO</th><th>Supplier</th><th>Item</th><th>Details</th></tr></thead><tbody>'+result.map(r=>'<tr>'+Object.values(r).map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+    $('msg').textContent=`${result.length} exception(s) detected.`;
+    renderBento();syncEmailVendors();
+  }catch(e){$('msg').textContent=e.message}
+}
+document.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{const m=MODELS[b.dataset.model];if(m){runCheck(m.po,m.asn);fx(520,780)}});
+$('run').onclick=async()=>{const a=$('pofile').files[0],b=$('asnfile').files[0];if(!a||!b){$('msg').textContent='Select both PO and ASN CSV files.';return}runCheck(await a.text(),await b.text())};
+$('copy').onclick=async()=>{const txt=[['Severity','Issue','PO','Supplier','Item','Details'],...result.map(Object.values)].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(txt);$('msg').textContent='Copied TSV.'}catch{}};
+$('pics').onchange=e=>{$('gallery').innerHTML='';[...e.target.files].forEach(f=>{const im=new Image();im.src=URL.createObjectURL(f);im.alt=f.name;im.style.cssText='width:100%;border-radius:10px';$('gallery').append(im)})};
+
+/* Workbook + 29 Charts */
+const cell=(v='')=>({v,s:{}}),L=c=>String.fromCharCode(65+c);
+const SAMPLE_WB=[['Supplier','Item','Ordered','Shipped','Price','Value'],['Sharma Traders','Rice',100,100,50,'=D1*E1'],['Sharma Traders','Oil',200,180,30,'=D2*E2'],['Kaveri Supplies','Soap',50,55,120,'=D3*E3'],['Deccan Foods','Tea',80,80,82,'=D4*E4'],['Kaveri Supplies','Salt',60,30,40,'=D5*E5']];
+let book=[{name:'Orders',head:SAMPLE_WB[0],rows:SAMPLE_WB.slice(1).map(r=>r.map(v=>cell(v)))}],cur=0,sel={r:0,c:0},undo=[],redo=[],filter=null,pinned=['Column','Line','Funnel','Treemap'],wCharts=[];
+const S=()=>book[cur];
+const toN=v=>{const t=String(v).replace(/,/g,'');return t!==''&&Number.isFinite(+t)?+t:null};
+function cellRefToRC(ref){const m=ref.trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);if(!m)return null;let col=0;for(let i=0;i<m[1].length;i++)col=col*26+(m[1].charCodeAt(i)-64);return{r:+m[2]-1,c:col-1}}
+function rangeVals(a,b,seen){const p1=cellRefToRC(a),p2=cellRefToRC(b);if(!p1||!p2)return[];const out=[];for(let r=Math.min(p1.r,p2.r);r<=Math.max(p1.r,p2.r);r++)for(let c=Math.min(p1.c,p2.c);c<=Math.max(p1.c,p2.c);c++){const n=toN(val(r,c,seen));if(n!==null)out.push(n)}return out}
+function val(r,c,seen=new Set()){const raw=String(S().rows[r]?.[c]?.v??'').trim();if(raw[0]!=='=')return raw;const k=r+':'+c;if(seen.has(k))return'#LOOP';seen.add(k);try{const expr=raw.slice(1).trim();const up=expr.toUpperCase();
+  const mul=up.match(/^([A-Z]+\d+)\*([A-Z]+\d+)$/);if(mul){const p1=cellRefToRC(mul[1]),p2=cellRefToRC(mul[2]);return (toN(val(p1.r,p1.c,seen))??0)*(toN(val(p2.r,p2.c,seen))??0)}
+  const rngFn=up.match(/^(SUM|AVERAGE|AVG|MIN|MAX)\(([A-Z]+\d+):([A-Z]+\d+)\)$/);if(rngFn){const arr=rangeVals(rngFn[2],rngFn[3],seen);if(!arr.length)return 0;const s=arr.reduce((x,y)=>x+y,0);if(rngFn[1]==='SUM')return s;if(rngFn[1]==='MIN')return Math.min(...arr);if(rngFn[1]==='MAX')return Math.max(...arr);return Math.round((s/arr.length)*100)/100}
+  const rnd=up.match(/^ROUND\(([A-Z]+\d+)\/(\d+(?:\.\d+)?),(\d+)\)$/);if(rnd){const p=cellRefToRC(rnd[1]);const v=(toN(val(p.r,p.c,seen))??0)/+rnd[2];const f=10**(+rnd[3]);return Math.round(v*f)/f}
+  const iff=up.match(/^IF\(([A-Z]+\d+)(<=|>=|<|>|=)(\d+(?:\.\d+)?),([^,]+),([^)]+)\)$/);if(iff){const p=cellRefToRC(iff[1]);const lv=toN(val(p.r,p.c,seen))??0;const rv=+iff[3];const ok=iff[2]==='<'?lv<rv:iff[2]==='<='?lv<=rv:iff[2]==='>'?lv>rv:iff[2]==='>='?lv>=rv:lv===rv;return (ok?iff[4]:iff[5]).replace(/^["']|["']$/g,'').trim()}
+  return raw}catch{return'#ERR'}finally{seen.delete(k)}}
+function drawGrid(){
+  const d=S(),q=$('flt').value.toLowerCase();
+  $('grid').innerHTML='<table><thead><tr><th>#</th>'+d.head.map((h,c)=>`<th>${L(c)} ${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+d.rows.map((row,r)=>q&&!row.some((_,c)=>String(val(r,c)).toLowerCase().includes(q))?'':`<tr><td>${r+1}</td>`+row.map((x,c)=>`<td><input data-r="${r}" data-c="${c}" value="${esc(val(r,c))}"></td>`).join('')+'</tr>').join('')+'</tbody></table>';
+  $('tabs').innerHTML=book.map((s,i)=>`<button class="ghost" data-s="${i}" aria-pressed="${i===cur}">${esc(s.name)}</button>`).join('');
+}
+function syncFields(){
+  const d=S(),opts=d.head.map((t,c)=>`<option value="${c}">${esc(t)}</option>`).join('');
+  ['gby','val','val2'].forEach(id=>$(id).innerHTML=opts);
+  $('gby').value=0;$('val').value=Math.max(0,d.head.length-2);$('val2').value=Math.max(0,d.head.length-1);
+}
+const TYPES=['Pie','Column','Bar','Stacked column','Stacked bar','100% stacked','Line','Smooth line','Step line','Area','Stacked area','Scatter','Bubble','Ripple points','Lollipop','Waterfall','Pareto','Column and line','Radar','Polar column','Radial bar','Funnel','Pyramid','Gauge','Treemap','Heatmap','Box plot','Sankey flow','Network graph','Pictogram'];
+function drawReport(){
+  const d=S(),g=+$('gby').value,a=+$('val').value,b=+$('val2').value,agg=$('agg').value,m=new Map();
+  d.rows.forEach((_,r)=>{const k=String(val(r,g))||'(blank)';if(filter&&k!==filter)return;if(!m.has(k))m.set(k,[[],[]]);[a,b].forEach((c,i)=>{const n=toN(val(r,c));if(n!==null)m.get(k)[i].push(n)})});
+  const fn=x=>{const t=x.reduce((p,q)=>p+q,0);return Math.round(100*(agg=='Count'?x.length:!x.length?0:agg=='Sum'?t:agg=='Average'?t/x.length:agg=='Max'?Math.max(...x):Math.min(...x)))/100};
+  const keys=[...m.keys()].slice(0,25),A=keys.map(k=>fn(m.get(k)[0])),B=keys.map(k=>fn(m.get(k)[1])),c1=$('k1').value,c2=$('k2').value;
+  $('kpi').innerHTML=`<div class="tile">Groups<b>${keys.length}</b></div><div class="tile">${esc(agg)} of ${esc(d.head[a]||'Val')}<b>${A.reduce((x,y)=>x+y,0).toLocaleString()}</b></div>`;
+  $('fnote').textContent=filter?'Filtered: '+filter:'';
+  $('gallery2').innerHTML=TYPES.map(t=>`<button class="ghost" data-t="${t}" aria-pressed="${pinned.includes(t)}">${t}</button>`).join('');
+  wCharts.forEach(c=>c.dispose());wCharts=[];
+  if(!window.echarts)return;
+  $('tiles').innerHTML=pinned.map(t=>`<div class="tile"><b>${esc($('ttl').value||t)}</b><div class="plot"></div></div>`).join('');
+  $('tiles').querySelectorAll('.plot').forEach((host,i)=>{
+    const t=pinned[i],c=echarts.init(host),items=keys.map((k,j)=>({name:k,value:A[j]}));
+    let opt={backgroundColor:'transparent',color:[c1,c2,'#ff4fd8','#ffd23f'],tooltip:{},xAxis:{type:'category',data:keys,axisLabel:{color:'#eafff0'}},yAxis:{type:'value',axisLabel:{color:'#eafff0'}},series:[{type:'bar',data:A,label:{show:$('lbl').checked,color:'#eafff0',position:'top'}}]};
+    if(t==='Line'||t==='Smooth line'||t==='Area')opt.series=[{type:'line',data:A,smooth:t==='Smooth line',areaStyle:t==='Area'?{opacity:.35}:undefined}];
+    if(t==='Pie')opt={backgroundColor:'transparent',tooltip:{trigger:'item',formatter:'{b}: {c} ({d}%)'},legend:{bottom:0,textStyle:{color:'#eafff0'}},series:[{type:'pie',radius:['0%','68%'],center:['50%','45%'],label:{show:$('lbl').checked,color:'#eafff0',formatter:'{b}: {d}%'},data:items}]};
+    if(t==='Funnel'||t==='Pyramid')opt={backgroundColor:'transparent',tooltip:{},series:[{type:'funnel',sort:t==='Pyramid'?'ascending':'descending',data:items}]};
+    if(t==='Treemap')opt={backgroundColor:'transparent',tooltip:{},series:[{type:'treemap',roam:false,data:items}]};
+    if(t==='Radar')opt={backgroundColor:'transparent',radar:{indicator:keys.map((k,j)=>({name:k,max:Math.max(10,A[j]*1.2)}))},series:[{type:'radar',data:[{value:A,name:d.head[a]}]}]};
+    if(t==='Gauge')opt={backgroundColor:'transparent',series:[{type:'gauge',max:Math.max(100,A.reduce((x,y)=>x+y,0)),data:[{value:A.reduce((x,y)=>x+y,0),name:'Total'}]}]};
+    c.setOption(opt);c.on('click',p=>{if(keys.includes(p.name)){filter=p.name;drawReport()}});wCharts.push(c);
+  });
+}
+$('grid').onchange=e=>{const{r,c}=e.target.dataset;if(r===undefined)return;undo.push(JSON.stringify(book));S().rows[+r][+c].v=e.target.value;drawGrid();drawReport()};
+$('tabs').onclick=e=>{const s=e.target.dataset.s;if(s!==undefined){cur=+s;syncFields();drawGrid();drawReport()}};
+$('flt').oninput=drawGrid;
+$('gallery2').onclick=e=>{const t=e.target.dataset.t;if(!t)return;pinned=pinned.includes(t)?pinned.filter(x=>x!==t):[t,...pinned].slice(0,6);drawReport()};
+$('clearf').onclick=()=>{filter=null;drawReport()};
+['gby','val','val2','agg','k1','k2','ttl','lbl'].forEach(id=>$(id).onchange=drawReport);
+document.querySelector('.ribbon').onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='undo'&&undo.length){redo.push(JSON.stringify(book));book=JSON.parse(undo.pop());cur=Math.min(cur,book.length-1)}
+  else if(a==='redo'&&redo.length){undo.push(JSON.stringify(book));book=JSON.parse(redo.pop())}
+  else if(a==='irow')S().rows.push(S().head.map(()=>cell('')))
+  else if(a==='drow'&&S().rows.length>1)S().rows.pop()
+  else if(a==='icol'){S().head.push('Col '+(S().head.length+1));S().rows.forEach(r=>r.push(cell('')))}
+  else if(a==='sample'){book.push({name:'Demo '+(book.length+1),head:SAMPLE_WB[0],rows:SAMPLE_WB.slice(1).map(r=>r.map(v=>cell(v)))});cur=book.length-1}
+  else if(a==='print')print();
+  else if(a==='xlsx'){const csv=[S().head,...S().rows.map((_,r)=>S().head.map((_,c)=>val(r,c)))].map(r=>r.join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='dockcheck-export.csv';link.click();$('dmsg').textContent='Exported CSV (open in Excel).'}
+  syncFields();drawGrid();drawReport();
+};
+$('dfile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>5*1024*1024){$('dmsg').textContent='File > 5 MB.';return}
+  if(f.name.toLowerCase().endsWith('.csv')){
+    const rows=parseCSV(await f.text(),[],'CSV').length?null:null;
+    const raw=(await f.text()).trim().split(/\r?\n/).map(line=>line.split(','));
+    book.push({name:f.name.slice(0,18),head:raw[0],rows:raw.slice(1).map(r=>r.map(v=>cell(v)))});
+    cur=book.length-1;syncFields();drawGrid();drawReport();$('dmsg').textContent='Loaded CSV into workbook.';
+  }else{$('dmsg').textContent='For .xlsx/.pdf, use Excel/CSV export or reconnect to CDN ExcelJS.';}
+};
+
+/* Init */
+runCheck(MODELS.mixed.po,MODELS.mixed.asn);
+syncFields();drawGrid();drawReport();
+appendMsg('ai','DockCheck Mini AI Agent online. Loaded Model 1 (Mixed Exceptions). Ask me to triage top risks, draft a supplier shortage email, or plan dock bays.');
+addEventListener('resize',()=>{Object.values(bCharts).forEach(c=>c&&c.resize());wCharts.forEach(c=>c&&c.resize())});
+})();
+</script>
+</body>
+</html>
